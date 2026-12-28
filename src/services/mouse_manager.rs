@@ -461,7 +461,7 @@ impl WorkerCtx {
     }
 
     fn run(self, rx: Receiver<Cmd>) {
-        self.log("Motor HID iniciado (AJAZZ AJ179 / AJ179P).");
+        self.log("Motor HID iniciado (família AJAZZ AJ179 / AJ179 V2).");
         let mut mouse: Option<Box<dyn Mouse>> = None;
         let mut demo_mode = false;
         let mut last_scan = Instant::now() - SCAN_INTERVAL;

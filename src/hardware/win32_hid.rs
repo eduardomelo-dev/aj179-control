@@ -1,6 +1,6 @@
 //! Real Windows HID transport using Win32 SetupAPI + HidD + overlapped I/O.
-//! Only ever opens AJAZZ AJ179 / AJ179P vendor/product IDs listed in docs/protocolo-novo.md and
-//! docs/protocolo-antigo.md (never touches other mice such as VID 0x3554).
+//! Only ever opens AJAZZ AJ179 / AJ179 V2 vendor/product IDs listed in docs/protocolo-novo.md,
+//! docs/protocolo-antigo.md and docs/protocolo-sonix.md (never touches other mice such as VID 0x3554).
 
 use std::ffi::OsString;
 use std::os::windows::ffi::{OsStrExt, OsStringExt};
@@ -15,7 +15,8 @@ use windows_sys::Win32::Devices::DeviceAndDriverInstallation::{
 };
 use windows_sys::Win32::Devices::HumanInterfaceDevice::{
     HidD_FreePreparsedData, HidD_GetFeature, HidD_GetHidGuid, HidD_GetPreparsedData,
-    HidD_SetFeature, HidP_GetCaps, HIDP_CAPS, HIDP_STATUS_SUCCESS, PHIDP_PREPARSED_DATA,
+    HidD_GetProductString, HidD_SetFeature, HidP_GetCaps, HIDP_CAPS, HIDP_STATUS_SUCCESS,
+    PHIDP_PREPARSED_DATA,
 };
 use windows_sys::Win32::Foundation::{
     CloseHandle, GetLastError, ERROR_IO_PENDING, GENERIC_READ, GENERIC_WRITE, HANDLE,
@@ -32,6 +33,7 @@ use super::antigo::Antigo;
 use super::link::{Link, LinkError};
 use super::mouse::Mouse;
 use super::novo::Novo;
+use super::sonix::Sonix;
 
 const IO_WRITE_TIMEOUT_MS: u32 = 1000;
 
@@ -51,6 +53,7 @@ struct Candidate {
     input_len: u16,
     output_len: u16,
     feature_len: u16,
+    product_name: String,
 }
 
 pub struct Win32HidLink {
@@ -269,7 +272,15 @@ fn is_old_pid(vid: u16, pid: u16) -> bool {
     vid == 0x248A && matches!(pid, 0x5B2E | 0x5B2F)
 }
 
-fn query_caps(path: &str) -> Option<(u16, u16, u16, u16, u16)> {
+fn is_sonix_usb(vid: u16, pid: u16) -> bool {
+    vid == 0x3151 && pid == 0x5008
+}
+
+fn is_sonix_wireless(vid: u16, pid: u16) -> bool {
+    vid == 0x3151 && matches!(pid, 0x5007 | 0x4026 | 0x4027)
+}
+
+fn query_caps(path: &str) -> Option<(u16, u16, u16, u16, u16, String)> {
     let wide = wide_null(path);
     unsafe {
         let handle = CreateFileW(
@@ -290,12 +301,31 @@ fn query_caps(path: &str) -> Option<(u16, u16, u16, u16, u16)> {
             let mut caps: HIDP_CAPS = std::mem::zeroed();
             let got = HidP_GetCaps(preparsed, &mut caps) == HIDP_STATUS_SUCCESS;
             HidD_FreePreparsedData(preparsed);
+            let mut name_buf = [0u16; 128];
+            let product_name = if HidD_GetProductString(
+                handle,
+                name_buf.as_mut_ptr() as *mut _,
+                (name_buf.len() * 2) as u32,
+            ) != 0
+            {
+                let nul = name_buf
+                    .iter()
+                    .position(|&c| c == 0)
+                    .unwrap_or(name_buf.len());
+                OsString::from_wide(&name_buf[..nul])
+                    .to_string_lossy()
+                    .trim()
+                    .to_string()
+            } else {
+                String::new()
+            };
             got.then_some((
                 caps.UsagePage,
                 caps.Usage,
                 caps.InputReportByteLength,
                 caps.OutputReportByteLength,
                 caps.FeatureReportByteLength,
+                product_name,
             ))
         } else {
             None
@@ -368,10 +398,16 @@ fn enumerate_candidates() -> Vec<Candidate> {
             let Some((vid, pid)) = parse_vid_pid(&path) else {
                 continue;
             };
-            if !is_new_usb(vid, pid) && !is_new_wireless(vid, pid) && !is_old_pid(vid, pid) {
+            if !is_new_usb(vid, pid)
+                && !is_new_wireless(vid, pid)
+                && !is_old_pid(vid, pid)
+                && !is_sonix_usb(vid, pid)
+                && !is_sonix_wireless(vid, pid)
+            {
                 continue;
             }
-            let Some((usage_page, usage, input_len, output_len, feature_len)) = query_caps(&path)
+            let Some((usage_page, usage, input_len, output_len, feature_len, product_name)) =
+                query_caps(&path)
             else {
                 continue;
             };
@@ -384,6 +420,7 @@ fn enumerate_candidates() -> Vec<Candidate> {
                 input_len,
                 output_len,
                 feature_len,
+                product_name,
             });
         }
 
@@ -453,6 +490,42 @@ pub fn find_and_open_mouse() -> Option<OpenedMouse> {
         }
     }
 
+    // 3. Try SONiX 0x3151 protocol (docs/protocolo-sonix.md), preferring wired USB and usage 0x0002 / MI_02.
+    let mut sonix_candidates: Vec<&Candidate> = candidates
+        .iter()
+        .filter(|c| {
+            (is_sonix_usb(c.vid, c.pid) || is_sonix_wireless(c.vid, c.pid))
+                && c.usage_page == 0xFFFF
+                && c.output_len >= 65
+        })
+        .collect();
+    sonix_candidates.sort_by_key(|c| {
+        (
+            u8::from(!is_sonix_usb(c.vid, c.pid)),
+            u8::from(c.usage != 0x0002),
+            u8::from(!c.path.to_ascii_lowercase().contains("mi_02")),
+        )
+    });
+
+    for c in sonix_candidates {
+        let Some(link) = Win32HidLink::open(&c.path, c.input_len as usize, c.output_len as usize)
+        else {
+            continue;
+        };
+        if let Ok(mouse) = Sonix::connect(Box::new(link), c.pid, c.product_name.clone()) {
+            let (mode, label) = match c.pid {
+                0x5008 => ("usb", "Cabo USB"),
+                0x5007 => ("wireless", "2.4 GHz 8K"),
+                _ => ("wireless", "2.4 GHz"),
+            };
+            return Some(OpenedMouse {
+                mouse: Box::new(mouse),
+                connection_mode: mode,
+                connection_label: label,
+            });
+        }
+    }
+
     None
 }
 
@@ -473,7 +546,27 @@ mod tests {
 
         let m917 = r"\\?\hid#vid_3554&pid_f5d5&mi_01&col05#9&xyz";
         let (v, pid) = parse_vid_pid(m917).unwrap();
-        assert!(!is_new_usb(v, pid) && !is_new_wireless(v, pid) && !is_old_pid(v, pid));
+        assert!(
+            !is_new_usb(v, pid)
+                && !is_new_wireless(v, pid)
+                && !is_old_pid(v, pid)
+                && !is_sonix_usb(v, pid)
+                && !is_sonix_wireless(v, pid)
+        );
+
+        assert!(is_sonix_usb(0x3151, 0x5008));
+        assert!(is_sonix_wireless(0x3151, 0x5007));
+        assert!(is_sonix_wireless(0x3151, 0x4026));
+        assert!(is_sonix_wireless(0x3151, 0x4027));
+        for blocked in [0x4001, 0x4002] {
+            assert!(
+                !is_new_usb(0x3151, blocked)
+                    && !is_new_wireless(0x3151, blocked)
+                    && !is_old_pid(0x3151, blocked)
+                    && !is_sonix_usb(0x3151, blocked)
+                    && !is_sonix_wireless(0x3151, blocked)
+            );
+        }
 
         assert_eq!(parse_vid_pid(r"\\?\hid#unknown"), None);
     }

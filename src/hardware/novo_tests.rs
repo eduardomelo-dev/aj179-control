@@ -402,6 +402,24 @@ fn identity() {
     assert_eq!((mouse.model().as_str(), mouse.firmware().as_str()), ("AJ179", "v1.02"));
     assert_eq!(mouse.write_lock(), None);
 
+    sim.state().regs.dev_id = *b"P179";
+    sim.state().regs.sensor_type = PAW3395;
+    let mouse = connect(&sim);
+    assert_eq!(mouse.model(), "AJ179");
+    assert_eq!(mouse.write_lock(), None);
+
+    sim.state().regs.dev_id = *b"179P";
+    let mouse = connect(&sim);
+    assert_eq!(mouse.model(), "AJ179P MC");
+    assert_eq!(mouse.write_lock(), None);
+
+    sim.state().regs.dev_id = *b"N624";
+    sim.state().regs.sensor_type = 0x11;
+    let mouse = connect(&sim);
+    assert_eq!(mouse.model(), "AJ179 V2");
+    assert_eq!(mouse.write_lock(), None);
+    assert_eq!(mouse.caps().dpi.max, 12_000);
+
     sim.state().regs.dev_id = *b"N625";
     sim.state().regs.sensor_type = 0x11;
     let mouse = connect(&sim);
@@ -410,12 +428,55 @@ fn identity() {
     assert_eq!(mouse.caps().dpi.max, 12_000);
 
     sim.state().regs.sensor_type = PAW3395;
+    sim.state().regs.dev_id = *b"M139";
+    assert!(connect(&sim).write_lock().unwrap().contains("AJ139 V2 Pro"));
+
     sim.state().regs.dev_id = *b"M620";
     let mouse = connect(&sim);
     assert!(mouse.write_lock().unwrap().contains("AJ159"));
 
+    sim.state().regs.dev_id = *b"N620";
+    assert!(connect(&sim).write_lock().unwrap().contains("AJ159P MC"));
+
+    sim.state().regs.dev_id = *b"T500";
+    assert!(connect(&sim).write_lock().unwrap().contains("T500"));
+
     sim.state().regs.dev_id = *b"Z999";
     assert!(connect(&sim).write_lock().unwrap().contains("Z999"));
+}
+
+#[test]
+fn real_hardware_n625_read_info_capture() {
+    let raw: [u8; 32] = [
+        0x10, 0x00, 0x01, 0x0B,
+        0x4E, 0x36, 0x32, 0x35, // "N625"
+        0x84, 0x01,             // FW v1.84 (0x0184 LE)
+        0x11,                   // PAW3311
+        0x01,                   // 1000 Hz cap
+        0x00,                   // not charging
+        0x46,                   // 70% battery
+        0x01,                   // online
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0xC9,                   // checksum
+    ];
+    let checksum = raw[4..31]
+        .iter()
+        .fold(0u8, |sum, b| sum.wrapping_add(*b));
+    assert_eq!(checksum, 0xC9);
+
+    let info = parse_info(&raw).expect("valid ReadInfo frame");
+    assert_eq!(info.dev_id, "N625");
+    assert_eq!(info.version, 0x0184);
+    assert_eq!(info.sensor, 0x11);
+    assert_eq!(info.rate_limit, 0x01);
+    assert!(!info.charging);
+    assert_eq!(info.battery, 70);
+    assert!(info.online);
+    assert_eq!(model_name(&info.dev_id), Some("AJ179 V2 MAX"));
+
+    let c = caps(info.sensor, info.rate_limit);
+    assert_eq!(c.dpi.max, 12_000);
+    assert_eq!(c.polling_rates, [125, 250, 500, 1000]);
 }
 
 #[test]

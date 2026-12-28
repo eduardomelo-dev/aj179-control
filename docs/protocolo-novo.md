@@ -11,8 +11,20 @@ Os endereços entre parênteses apontam para o executável do driver novo e serv
 | Cabo USB | `248A:5C2E`, `248A:5D2E`, `248A:5E2E` |
 | Receptor 2.4 GHz | `248A:5C2F`, `249A:5C2F` |
 
-Os mesmos IDs aparecem em outros modelos da marca (AJ139 Pro, AJ159, AJ159 MC). Quem decide o modelo é o
-`dev_id` devolvido pelo comando `10`. O driver aceita `M179` e `M603` para o AJ179; o aplicativo também aceita `N625` para o `AJ179 V2 MAX` (dongle `249A:5C2F`, validação experimental em hardware real em andamento).
+Os mesmos IDs aparecem em outros modelos da marca (AJ139 Pro, AJ139 V2 Pro, AJ159, AJ159 MC, AJ159P MC, T500), que permanecem bloqueados em somente leitura. Quem decide o modelo é o `dev_id` devolvido pelo comando `10`. O aplicativo aceita toda a família AJ179 neste protocolo:
+
+- `M179`, `M603`, `P179` → `AJ179`
+- `179P` → `AJ179P MC`
+- `N624` → `AJ179 V2` (em validação real)
+- `N625` → `AJ179 V2 MAX` (**confirmado em hardware real**, dongle `249A:5C2F`)
+
+### Captura real confirmada (`AJ179 V2 MAX` / `N625`)
+
+```
+10 00 01 0B 4E 36 32 35 84 01 11 01 00 46 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 C9
+```
+
+Decodificação: `dev_id = N625`, FW `v1.84` (`0x0184`), sensor `0x11` (PAW3311, até `12.000 DPI`), limite de polling `0x01` (`1000 Hz`), carregando `00`, bateria `0x46` (`70%`), online `01`, checksum `0xC9`.
 
 A interface certa tem `UsagePage 0x0001` e `Usage 0x0000` (004494C6, 004494D1); a configuração do driver indica `MI_02`.
 

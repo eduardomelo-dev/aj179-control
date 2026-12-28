@@ -4,9 +4,22 @@
 
 # AJ179 Control `by Ed Dev`
 
-Configurador desktop leve e não oficial (Rust + Tauri 2 + WebView2) para o mouse **AJAZZ AJ179 / AJ179P / AJ179 V2 MAX** no Windows, com suporte aos **dois firmwares** conhecidos (protocolo novo e protocolo antigo), modelo 3D interativo e modo demonstração.
+Configurador desktop leve e não oficial (Rust + Tauri 2 + WebView2) para toda a família **AJAZZ AJ179 e AJ179 V2** no Windows, com suporte aos **três protocolos** conhecidos (novo, antigo e SONiX `0x3151`), modelo 3D interativo, atalho para o GitHub do autor (`eduardomelo-dev`) e modo demonstração.
 
-> **Aviso de validação:** os dois protocolos foram obtidos exclusivamente por leitura estática dos drivers oficiais da AJAZZ (nenhum executável oficial foi rodado). **Ainda não foi testado em um AJ179 físico.** O app aplica travas rígidas de identificação antes de gravar qualquer byte e inclui um modo demonstração (com mouse simulado) e o modo diagnóstico (`--diag`).
+> **Aviso de validação:** os protocolos foram obtidos por leitura estática dos drivers oficiais e documentação pública de engenharia reversa. O **`AJ179 V2 MAX` (`N625`, `249A:5C2F`, FW `v1.84`)** já foi confirmado na conexão e leitura `ReadInfo` em hardware real; os demais modelos (`N624`, `P179`, `179P` e linha SONiX `0x3151` — `APEX / PRO / V2 TITAN`) estão prontos para validação física. O app aplica travas rígidas de identificação antes de gravar qualquer byte e inclui modo demonstração (`--demo`) e diagnóstico (`--diag`).
+
+## Modelos suportados
+
+| Modelo | Protocolo | VID:PID / `dev_id` | Status |
+|---|---|---|---|
+| **AJ179 V2 MAX** | Novo | `248A/249A` · `N625` | **Confirmado** (`ReadInfo` real: FW `v1.84`, PAW3311 12K, 1K Hz, bateria `70%`) |
+| **AJ179 / AJ179P** | Novo | `248A/249A` · `M179`, `M603`, `P179` | Suportado (validação real pendente) |
+| **AJ179P MC** | Novo | `248A/249A` · `179P` | Suportado (validação real pendente) |
+| **AJ179 V2** | Novo | `248A/249A` · `N624` | Suportado (validação real pendente) |
+| **AJ179 (v1)** | Antigo | `248A:5B2E/5B2F` · `M184` | Suportado (validação real pendente) |
+| **AJ179 APEX** | SONiX | `3151:5008` / `5007` / `4026` / `4027` | Experimental (validação real pendente) |
+| **AJ179 PRO** | SONiX | `3151:4026` / `4027` / `5008` | Experimental (validação real pendente) |
+| **AJ179 V2 TITAN** | SONiX | `3151:5008` / `5007` / `4026` / `4027` | Experimental (validação real pendente) |
 
 ## Recursos
 
@@ -22,20 +35,23 @@ Configurador desktop leve e não oficial (Rust + Tauri 2 + WebView2) para o mous
 
 ## Travas de segurança
 
-- Enumeração HID **estritamente** limitada aos VID/PID documentados do AJ179/AJ179P:
+- Enumeração HID **estritamente** limitada aos VID/PID documentados da família AJ179 / AJ179 V2:
   - **Protocolo novo:** `248A:5C2E`, `248A:5D2E`, `248A:5E2E` (USB) e `248A:5C2F`, `249A:5C2F` (2.4 GHz), interface `UsagePage 0x0001 / Usage 0x0000`.
   - **Protocolo antigo:** `248A:5B2E` e `248A:5B2F`, Feature Report de 33 bytes (report ID `0x0C`).
-- Nunca abre nem envia pacotes para outros mouses (por exemplo `VID 0x3554`).
+  - **Protocolo SONiX:** `3151:5008` (USB), `3151:5007` (2.4 GHz 8K) e `3151:4026`/`4027` (2.4 GHz), interface `UsagePage 0xFFFF`, 65 bytes (report ID `0x05`, checksum BIT7).
+- Nunca abre nem envia pacotes para outros mouses (por exemplo `VID 0x3554`), bootloaders ou teclados (`3151:4001`, `3151:4002`).
 - Antes de gravar, exige confirmação de identidade do modelo:
-  - **Novo:** `dev_id` igual a `M179` ou `M603` (`AJ179 / AJ179P`), ou `N625` (`AJ179 V2 MAX`, em validação real).
+  - **Novo:** `dev_id` igual a `M179`, `M603`, `P179` (`AJ179`), `179P` (`AJ179P MC`), `N624` (`AJ179 V2`) ou `N625` (`AJ179 V2 MAX`). Outros IDs (`AJ139`, `AJ159`, `T500` etc.) ficam em somente leitura.
   - **Antigo:** `dev_id` igual a `M184` **e** sensor `0x95` (PAW3395).
+  - **SONiX:** bloqueia escrita caso o nome do produto identifique outro modelo não-AJ179 (`AJ159`, `AJ139`, `AJ199`, `AK`, `keyboard`).
 - Caso o dispositivo conectado não corresponda, o app entra em **somente leitura** e bloqueia gravações e restauração de fábrica.
 - Nenhum comando de atualização de firmware, bootloader ou pareamento existe no código.
 
 ## Documentação técnica
 
-- [docs/protocolo-novo.md](docs/protocolo-novo.md) — formato de pacote, comandos, leituras, avisos e limites do firmware novo + vetores em [tests/vetores-novo.json](tests/vetores-novo.json).
+- [docs/protocolo-novo.md](docs/protocolo-novo.md) — formato de pacote, comandos, leituras, captura real do `N625` e limites do firmware novo + vetores em [tests/vetores-novo.json](tests/vetores-novo.json).
 - [docs/protocolo-antigo.md](docs/protocolo-antigo.md) — feature reports de 33 bytes (ID `0x0C`), status (`0x20`), comandos e limites do firmware antigo + vetores em [tests/vetores-antigo.json](tests/vetores-antigo.json).
+- [docs/protocolo-sonix.md](docs/protocolo-sonix.md) — protocolo `VID 0x3151` (65 bytes, Report ID `0x05`, BIT7) para AJ179 APEX / PRO / V2 TITAN.
 - [docs/contrato-ui.md](docs/contrato-ui.md) — contrato neutro entre a interface (`frontend/`) e o motor Rust (`src/`).
 
 ## Como usar

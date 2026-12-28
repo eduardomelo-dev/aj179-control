@@ -468,14 +468,20 @@ fn percent(raw: u8) -> Option<u8> {
     (1..=100).contains(&raw).then_some(raw)
 }
 
-/// Models that share the AJ179's USB ids. Only the AJ179 family (`M179`, `M603`, `N625`) is unlocked for writes.
+/// Models that share the AJ179's USB ids. Only the AJ179 family
+/// (`M179`, `M603`, `P179`, `179P`, `N624`, `N625`) is unlocked for writes.
 fn model_name(dev_id: &str) -> Option<&'static str> {
     Some(match dev_id {
-        "M179" | "M603" => "AJ179",
+        "M179" | "M603" | "P179" => "AJ179",
+        "179P" => "AJ179P MC",
+        "N624" => "AJ179 V2",
         "N625" => "AJ179 V2 MAX",
         "M129" => "AJ139 Pro",
+        "M139" => "AJ139 V2 Pro",
         "M620" => "AJ159",
         "M630" => "AJ159 MC",
+        "N620" => "AJ159P MC",
+        "T500" => "T500",
         _ => return None,
     })
 }
@@ -589,7 +595,10 @@ impl Mouse for Novo {
 
     fn write_lock(&self) -> Option<String> {
         if self.info.dev_id.is_empty()
-            || matches!(model_name(&self.info.dev_id), Some("AJ179" | "AJ179 V2 MAX"))
+            || matches!(
+                model_name(&self.info.dev_id),
+                Some("AJ179" | "AJ179P MC" | "AJ179 V2" | "AJ179 V2 MAX")
+            )
         {
             return None;
         }

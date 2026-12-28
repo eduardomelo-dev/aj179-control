@@ -18,7 +18,10 @@ use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
 use windows_sys::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, HWND};
 use windows_sys::Win32::Graphics::Dwm::DwmSetWindowAttribute;
 use windows_sys::Win32::System::Threading::CreateMutexW;
-use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONINFORMATION, MB_OK};
+use windows_sys::Win32::UI::Shell::ShellExecuteW;
+use windows_sys::Win32::UI::WindowsAndMessaging::{
+    MessageBoxW, MB_ICONINFORMATION, MB_OK, SW_SHOWNORMAL,
+};
 
 use hardware::models::Profile;
 use services::mouse_manager::MouseManager;
@@ -26,6 +29,7 @@ use services::polling_rate::PollingRateTester;
 use services::tray_icon::create_battery_icon;
 
 const TRAY_ID: &str = "aj179-tray";
+const GITHUB_URL: &str = "https://github.com/eduardomelo-dev";
 
 struct AppState {
     mouse: Arc<MouseManager>,
@@ -297,6 +301,22 @@ fn win_start_drag(window: tauri::WebviewWindow) {
     let _ = window.start_dragging();
 }
 
+#[tauri::command]
+fn open_github() {
+    let op = wide_null("open");
+    let url = wide_null(GITHUB_URL);
+    unsafe {
+        ShellExecuteW(
+            ptr::null_mut(),
+            op.as_ptr(),
+            url.as_ptr(),
+            ptr::null(),
+            ptr::null(),
+            SW_SHOWNORMAL,
+        );
+    }
+}
+
 fn run_diag() {
     let mgr = MouseManager::new();
     mgr.start();
@@ -373,7 +393,8 @@ fn main() {
             ui_action,
             win_minimize,
             win_close,
-            win_start_drag
+            win_start_drag,
+            open_github
         ])
         .setup(move |app| {
             let app_handle = app.handle().clone();
