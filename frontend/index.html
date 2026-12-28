@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-animacoes="on">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AJ179 Control</title>
+<link rel="icon" href="assets/logo.svg" />
+<link rel="stylesheet" href="assets/fonts/fonts.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <img class="rail-logo" src="assets/logo.svg" alt="" />
+    <div class="nav" role="tablist" aria-label="Seções" aria-orientation="vertical">
+      <button class="nav-btn" role="tab" id="nav-dpi" data-tab="dpi" aria-controls="tab-dpi" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>DPI</button>
+      <button class="nav-btn" role="tab" id="nav-sensor" data-tab="sensor" aria-controls="tab-sensor" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>Sensor</button>
+      <button class="nav-btn" role="tab" id="nav-light" data-tab="light" aria-controls="tab-light" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Luz</button>
+      <button class="nav-btn" role="tab" id="nav-buttons" data-tab="buttons" aria-controls="tab-buttons" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 2.5v7M6 9.5h12"/></svg>Botões</button>
+      <button class="nav-btn" role="tab" id="nav-macros" data-tab="macros" aria-controls="tab-macros" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/></svg>Macros</button>
+      <button class="nav-btn" role="tab" id="nav-hz" data-tab="hz" aria-controls="tab-hz" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2-6 4 12 3-9 2 3h5"/></svg>Teste Hz</button>
+      <button class="nav-btn" role="tab" id="nav-profiles" data-tab="profiles" aria-controls="tab-profiles" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>Perfis</button>
+    </div>
+  </aside>
+
+  <header class="topbar" id="titlebar">
+    <div class="brand">
+      <span class="brand-name">AJ179 Control</span>
+      <span class="brand-by">by Ed Dev</span>
+    </div>
+    <div class="top-right">
+      <span class="demo-tag" id="demoTag" hidden>Demonstração<button type="button" class="link" data-act="demo-off">Sair</button></span>
+      <span class="conn-badge" id="connBadge"><span class="conn-dot"></span><span id="connLabel">Procurando</span></span>
+      <span class="bat-pill off" id="batTop" role="img" aria-label="Bateria sem leitura">
+        <span class="bat-icon" aria-hidden="true"><span class="bat-fill" id="batTopFill"></span></span>
+        <span class="num" id="batTopPct">—</span>
+      </span>
+      <select class="profile-sel" id="profileSelect" data-change="profile" data-write aria-label="Perfil ativo"></select>
+      <span class="save-state" id="saveState" role="status"><span class="save-dot"></span><span id="saveText">Salvo</span></span>
+      <div class="win-controls">
+        <button type="button" class="win-btn" data-act="win-min" title="Minimizar" aria-label="Minimizar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6h9"/></svg></button>
+        <button type="button" class="win-btn close" data-act="win-close" title="Fechar" aria-label="Fechar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="stage" id="stage" aria-label="Mouse">
+    <div class="stage-top">
+      <span class="stage-label" id="deviceName">AJ179</span>
+      <div class="angle-bar" role="group" aria-label="Ângulo do modelo">
+        <button type="button" class="angle-btn" data-act="angle" data-angle="iso" aria-pressed="true">3/4</button>
+        <button type="button" class="angle-btn" data-act="angle" data-angle="top" aria-pressed="false">Topo</button>
+        <button type="button" class="angle-btn" data-act="angle" data-angle="side" aria-pressed="false">Lado</button>
+        <button type="button" class="angle-btn" data-act="angle" data-angle="bottom" aria-pressed="false">Sola</button>
+      </div>
+    </div>
+    <div class="photo-stage">
+      <canvas id="mouse3d" role="img" aria-label="Modelo 3D do Ajazz AJ179. Arraste para girar, clique num botão para configurá-lo."></canvas>
+      <p class="no3d" id="no3d" hidden>Modelo 3D indisponível neste computador. Os ajustes funcionam normalmente.</p>
+      <span class="stage-hint" id="stageHint">Arraste para girar, clique num botão</span>
+    </div>
+    <dl class="telemetry">
+      <div class="tel-cell"><dt>Bateria</dt><dd class="tel-val num" id="batPct">—</dd><dd class="tel-sub" id="batSub">sem leitura</dd></div>
+      <div class="tel-cell"><dt>DPI</dt><dd class="tel-val num" id="liveDpi">—</dd><dd class="tel-sub num" id="liveStage">Estágio —</dd></div>
+      <div class="tel-cell"><dt>Polling</dt><dd class="tel-val num" id="liveHz">—</dd><dd class="tel-sub num" id="fwVer">FW —</dd></div>
+    </dl>
+    <div class="guard-bar">
+      <span class="guard-text" id="syncMsg">Aguardando o mouse</span>
+      <button type="button" class="btn sm" id="syncBtn" data-act="sync" data-write>Sincronizar</button>
+    </div>
+  </section>
+
+  <main class="deck">
+    <div class="notice" id="notice" role="status" hidden></div>
+    <div class="panels">
+      <section class="panel active" id="tab-dpi" role="tabpanel" aria-labelledby="nav-dpi"></section>
+      <section class="panel" id="tab-sensor" role="tabpanel" aria-labelledby="nav-sensor"></section>
+      <section class="panel" id="tab-light" role="tabpanel" aria-labelledby="nav-light"></section>
+      <section class="panel" id="tab-buttons" role="tabpanel" aria-labelledby="nav-buttons"></section>
+      <section class="panel" id="tab-macros" role="tabpanel" aria-labelledby="nav-macros"></section>
+      <section class="panel" id="tab-hz" role="tabpanel" aria-labelledby="nav-hz">
+        <header class="sec-head">
+          <h1 class="sec-title">Teste de polling</h1>
+          <div class="row">
+            <button type="button" class="btn primary" id="hzStartBtn" data-act="hz-toggle">Iniciar teste</button>
+            <button type="button" class="btn" data-act="hz-reset">Zerar</button>
+          </div>
+        </header>
+        <div class="hz-metrics">
+          <div class="lead"><span class="lbl">Agora</span><span class="hz-num num" id="hzCurrent">0</span><span class="sub">Hz</span></div>
+          <div><span class="lbl">Pico</span><span class="hz-num num" id="hzPeak">0</span><span class="sub">Hz máximo</span></div>
+          <div><span class="lbl">Média</span><span class="hz-num num" id="hzAvg">0</span><span class="sub num" id="hzInterval">— ms</span></div>
+          <div><span class="lbl">Pacotes</span><span class="hz-num num" id="hzPackets">0</span><span class="sub num" id="hzTarget">Alvo —</span></div>
+        </div>
+        <div class="hz-chart-box"><canvas id="hzChart" role="img" aria-label="Gráfico da taxa de polling medida"></canvas></div>
+        <p class="help">Mexa o mouse em círculos, sem parar, enquanto o teste roda.</p>
+        <div id="hzRates"></div>
+      </section>
+      <section class="panel" id="tab-profiles" role="tabpanel" aria-labelledby="nav-profiles"></section>
+    </div>
+    <div class="cover" id="cover">
+      <h2 id="coverTitle">Procurando o mouse</h2>
+      <p id="coverText">Aguarde um instante.</p>
+      <button type="button" class="btn primary" id="coverDemo" data-act="demo-on" hidden>Ver demonstração</button>
+    </div>
+  </main>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<dialog id="dialog" aria-labelledby="dlgTitle">
+  <form method="dialog">
+    <h2 id="dlgTitle"></h2>
+    <p id="dlgText"></p>
+    <input type="text" id="dlgInput" maxlength="40" aria-labelledby="dlgTitle" hidden />
+    <div class="dlg-actions">
+      <button class="btn" value="cancel" id="dlgCancel" formnovalidate>Cancelar</button>
+      <button class="btn primary" value="ok" id="dlgOk">Confirmar</button>
+    </div>
+  </form>
+</dialog>
+<input type="file" id="importFile" accept=".json,application/json" hidden />
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+[
+ {
+  "nome": "polling-1000",
+  "pacotes_hex": [
+   "00 02 00 01 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01"
+  ],
+  "prova": "004338D0: header 0x01000200, byte4=01, byte5=_wtoi(report_rate) (00433975). Valor do item 1000Hz = 1 (0041D2A8..0041D2BC; MUI AddItem 1001E3ED grava o 1o int como valor do item). Soma em 00448E40 (00448E70-00448E91). Evento 0x0B em 0042FF80."
+ },
+ {
+  "nome": "polling-500",
+  "pacotes_hex": [
+   "00 02 00 01 01 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02"
+  ],
+  "prova": "Item 500Hz = 2: 0041D28C (push 4DF600h, push 2). Montagem em 004338D0."
+ },
+ {
+  "nome": "polling-250",
+  "pacotes_hex": [
+   "00 02 00 01 01 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04"
+  ],
+  "prova": "Item 250Hz = 4: 0041D270. Montagem em 004338D0."
+ },
+ {
+  "nome": "polling-125",
+  "pacotes_hex": [
+   "00 02 00 01 01 08 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 08"
+  ],
+  "prova": "Item 125Hz = 8: 0041D24E. Montagem em 004338D0."
+ },
+ {
+  "nome": "polling-2000",
+  "pacotes_hex": [
+   "00 02 00 01 01 10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 10"
+  ],
+  "prova": "Item 2000Hz = 0x10: 0041D1FF-0041D219."
+ },
+ {
+  "nome": "polling-4000",
+  "pacotes_hex": [
+   "00 02 00 01 01 20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 20"
+  ],
+  "prova": "Item 4000Hz = 0x20: 0041D21B-0041D235."
+ },
+ {
+  "nome": "polling-8000",
+  "pacotes_hex": [
+   "00 02 00 01 01 40 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 40"
+  ],
+  "prova": "Item 8000Hz = 0x40: 0041D237-0041D2BC."
+ },
+ {
+  "nome": "dpi-padrao",
+  "pacotes_hex": [
+   "00 03 00 01 25 16 07 00 07 00 0F 00 0F 00 17 00 17 00 1F 00 1F 00 2F 00 2F 00 3F 00 3F 00 00 00 8A"
+  ],
+  "prova": "00433230: header 0x01000300, byte4=0x25; byte5=(dpi_index<<4)|dpi_count (00433313-0043331B); cada estágio = lo,hi,lo,hi (0043337A-004335B8); clamp min/max (00433354-00433367); valor = 0041DA30, padrão dpi/50-1 (0041DAB9); envio de 0x21 bytes (004335B2). dpi_index é base 0 (0041D6EA-0041D704; MUI SetDPIValue usa índice de vetor 100270F0), logo segundo ativo = 1."
+ },
+ {
+  "nome": "dpi-extremos",
+  "pacotes_hex": [
+   "00 03 00 01 25 34 00 00 00 00 07 02 07 02 0F 00 0F 00 0F 00 0F 00 0F 00 0F 00 0F 00 0F 00 00 00 BE"
+  ],
+  "prova": "Mesmas funções. 50 -> 0; 26000 -> 519 = 0x0207 (lo 07, hi 02); 800 -> 15. Quarto ativo = índice 3, byte5 = 0x34. Os 6 estágios são sempre enviados, mesmo com 4 ligados (00433230 lê dpi_group0..5 sem olhar a contagem)."
+ },
+ {
+  "nome": "cores-padrao",
+  "pacotes_hex": [
+   "00 04 00 01 12 FF 00 00 00 FF 00 00 00 FF 00 FF FF FF FF 00 80 00 80 00 00 00 00 00 00 00 00 00 F9"
+  ],
+  "prova": "00433620: header 0x01000400, byte4=0x12; cada cor sai como v&FF, v>>8, v>>16 (004336F5-00433864). 00421180 converte \"#RRGGBB\" em BB<<16|GG<<8|RR (00421200-00421483; 00409E20 = Left, 004214E0 = Mid(2,2), 0040C350 = Right), então a ordem na linha é R,G,B. A tela desenha ARGB = FF, byte0, byte1, byte2 (MUI.dll 10027B0B-10027B29 e 10027C1D-10027C3E), confirmando byte0 = vermelho."
+ },
+ {
+  "nome": "ler-info",
+  "pacotes_hex": [
+   "00 10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "00448D40: memset 0x41, word 0x1000 (byte0=00, byte1=10) em 00448D68, soma dos bytes 5..31 = 0, escreve 0x21 (00448D99)."
+ },
+ {
+  "nome": "ler-polling",
+  "pacotes_hex": [
+   "00 12 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "00430490: 004308B8 (word 0x1200), envio em 004308CB."
+ },
+ {
+  "nome": "ler-dpi",
+  "pacotes_hex": [
+   "00 13 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "00430988, envio em 0043099B."
+ },
+ {
+  "nome": "ler-cores",
+  "pacotes_hex": [
+   "00 14 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "00430D84, envio em 00430D97."
+ },
+ {
+  "nome": "ler-luz",
+  "pacotes_hex": [
+   "00 15 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "00431048, envio em 0043105B."
+ },
+ {
+  "nome": "ler-sensor",
+  "pacotes_hex": [
+   "00 16 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "00431108, envio em 0043111B."
+ },
+ {
+  "nome": "ler-energia",
+  "pacotes_hex": [
+   "00 17 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "00431203, envio em 00431216."
+ },
+ {
+  "nome": "luz-desligada",
+  "pacotes_hex": [
+   "00 05 00 01 02 00 42 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 42"
+  ],
+  "prova": "00433095 grava o dword 0x01000500 (00 05 00 01). Modo 0 cai em 004330B0 -> 004331AC (byte4=2), byte5=modo, byte6=(brilho<<4)|velocidade (004331B0..004331C2). Iniciais brilho=4 e velocidade=2 vêm de 00419D38/00569A70 (inseridas também na linha do modo 0, 00419EA7). Soma: 00448E70..00448E91, bytes 5..31 gravados no byte 32."
+ },
+ {
+  "nome": "luz-respiracao",
+  "pacotes_hex": [
+   "00 05 00 01 18 02 42 07 FF 00 00 00 FF 00 00 00 FF 00 FF FF FF FF 00 FF 00 FF FF FF FF 00 00 00 3F"
+  ],
+  "prova": "Modo 2 em 004330C4..00433176: byte4=0x18, byte5=2, byte6=0x42, byte7=7, bytes 8..28 = 7 cores em R,G,B. Cores iniciais em 00569B40/00569B50 (copiadas em 00419D4C..00419D5E): vermelho, verde, azul, ciano, amarelo, magenta, branco."
+ },
+ {
+  "nome": "luz-constante",
+  "pacotes_hex": [
+   "00 05 00 01 05 03 22 FF 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 24"
+  ],
+  "prova": "Modo 3 em 00433178..004331AA: byte4=5, byte5=3, byte6=(2<<4)|2, bytes 7..9 = color_value1 (0x0000FF, ou seja vermelho). Brilho 2 = texto '50%' (0041A2A5..0041A2C3)."
+ },
+ {
+  "nome": "sensor-1mm",
+  "pacotes_hex": [
+   "00 06 00 01 05 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01"
+  ],
+  "prova": "004339E0: 00433A42 dword 0x01000600, byte4=5 (00433A4C), byte5=_wtoi(liftoff_height) (00433A87), byte6=(sensor_flag&8)?1:0, byte7=(sensor_flag&4)?1:0 (00433AC2..00433ADC). Rádio 1.0mm = +458h, 2.0mm = +45Ch (00439EB7..00439F94); 0041F1F2..0041F208 grava \"2\" se 2 mm, senão \"1\"."
+ },
+ {
+  "nome": "sensor-2mm-reta",
+  "pacotes_hex": [
+   "00 06 00 01 05 02 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 03"
+  ],
+  "prova": "Mesmo caminho. 'Angle Snap' é a caixa +470h (rótulo 516, 0043A3B6..0043A430), bit 8 de sensor_flag (0041F355), que vai no byte 6."
+ },
+ {
+  "nome": "sensor-1mm-ondulacao",
+  "pacotes_hex": [
+   "00 06 00 01 05 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02"
+  ],
+  "prova": "'Ripple' é a caixa +46Ch (rótulo 515, 0043A32C..0043A3A6), bit 4 de sensor_flag (0041F34E), que vai no byte 7."
+ },
+ {
+  "nome": "energia-padrao",
+  "pacotes_hex": [
+   "00 07 00 01 04 1E 00 00 08 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 26"
+  ],
+  "prova": "00433B40: dword 0x01000700, byte4=4 (00433BAD), byte5=sleep_light (00433BEA), byte6=move_wakeup (00433C23), byte7=move_closelight (00433C5C), byte8=button_respondtime (00433C93). 5 min = item com dado 30 (0043A930..0043A966)."
+ },
+ {
+  "nome": "energia-tudo",
+  "pacotes_hex": [
+   "00 07 00 01 04 B4 01 01 14 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 CA"
+  ],
+  "prova": "Mesmo caminho. 30 min = dado 0xB4 (0043AA5F..0043AA98), 20 = 0x14, que é o teto do campo (0041EFFC..0041F003)."
+ },
+ {
+  "nome": "restaurar-polling",
+  "pacotes_hex": [
+   "00 0D 00 01 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01"
+  ],
+  "prova": "004343A0: 0043440A dword 0x01000D00, 00434414 word 0x0101 nos bytes 4..5. Comando de fila 0x13 (0041ED87, controle 0x7C em 00421B08; despacho 00430246)."
+ },
+ {
+  "nome": "restaurar-luz",
+  "pacotes_hex": [
+   "00 0E 00 01 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01"
+  ],
+  "prova": "00433D00: 00433D68 dword 0x01000E00, 00433D72 word 0x0101. Comando de fila 0x11 (0041B3ED, após confirmação com os textos 275/276; despacho 00430210)."
+ },
+ {
+  "nome": "restaurar-tudo",
+  "pacotes_hex": [
+   "00 0F 00 01 01 FF 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 FF"
+  ],
+  "prova": "004345A0: 004345C3 dword 0x01000F00, 004345CD word 0xFF01 (byte4=01, byte5=FF). Comando de fila 0x14 (0042F3AA na função 0042EF10, textos 570/571; despacho 00430261)."
+ },
+ {
+  "nome": "botoes-padrao",
+  "pacotes_hex": [
+   "00 09 00 01 0F 10 01 00 10 02 00 10 04 00 10 08 00 10 10 00 40 02 00 00 00 00 00 00 00 00 00 00 B1"
+  ],
+  "prova": "Montagem em 004323B0: cabeçalho 00 09 00 01 (00432D1D), byte4=0F (00432D35), tabela fixa em 004326B1..004326CD, cópia para o byte 5 (00432D03..00432D49), envio de 33 bytes (00432D2B/00432D55). Soma dos bytes 5..31 gravada no byte 32 (00448E65..00448E91). Tipo 1 em 0043293A..00432A0F, tipo 5 em 00432A14..00432A72."
+ },
+ {
+  "nome": "botoes-variados",
+  "pacotes_hex": [
+   "00 09 00 01 0F 10 01 00 10 02 00 70 03 04 80 E9 00 70 08 07 60 00 00 00 00 00 00 00 00 00 00 00 E2"
+  ],
+  "prova": "Teclado: 0043278D..004327AE (70, mods, HID); mods em 00425072..00425187 (Ctrl=1, Shift=2); Volume+ tipo 3 valor 6: 00432B1B..00432B25; 'mostrar área de trabalho' é o item de valor 7 do System Shortcut: 00432BF2..00432BFE (70 08 07); desativar tipo 9: 0043274E..00432778 (60 00 00)."
+ },
+ {
+  "nome": "botoes-tiro",
+  "pacotes_hex": [
+   "00 09 00 01 0F 10 01 00 10 02 00 10 04 00 30 32 03 10 10 00 40 01 00 00 00 00 00 00 00 00 00 00 FD"
+  ],
+  "prova": "Tipo 7: 00432C50..00432C67 (byte0=30, byte1=[esi+1C], byte2=[esi+20]). Salvar o painel: 0042584B (campo +3F4 vai para +1C) e 0042587A (campo +3EC vai para +20), tipo 7 em 00425858. +3F4 é o Interval (limite 5..255 em 00425E46..00425E85) e +3EC é o Number (limite 0..255 em 00425D56..00425D91). Ciclo de DPI: valor 3, 00432A64..00432A6D."
+ },
+ {
+  "nome": "botoes-macro",
+  "pacotes_hex": [
+   "00 09 00 01 0F 10 01 00 10 02 00 10 04 00 90 23 05 90 14 00 90 45 00 00 00 00 00 00 00 00 00 00 68"
+  ],
+  "prova": "Tipo 4: 004327EA..00432935 (byte0=90; byte1=índice do botão; play_type 1 ou 3: OR 10; 2: OR 40; senão, se play_times>=1: OR 20 e byte2=play_times). Rádios: 004298F6..00429A5F (+528 gera 1, +52C gera 2, +530 gera 0 com contagem). Rótulos dos rádios: 0043BEF1..0043C0D5 (+528 'Until Stop Pressing', +52C 'Until Any Click', +530 'Loop Times')."
+ },
+ {
+  "nome": "macro-curta",
+  "pacotes_hex": [
+   "00 08 00 01 09 03 30 32 00 04 B0 01 00 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 1E"
+  ],
+  "prova": "00432DB0: cabeçalho 00 08 00 01 (00432DE7), índice do botão (00432DFC), até 6 eventos em um pacote com byte4=n*4+1 (00432E19..00432E3E). Codificação dos eventos em 0041C730: tecla desce 0041C80D, sobe 0041C859, espera 0041C7DA..0041C802. VK para HID em 0044B0F0."
+ },
+ {
+  "nome": "macro-mouse",
+  "pacotes_hex": [
+   "00 08 00 01 11 04 20 0A 00 01 10 2C 01 02 90 01 00 02 A0 01 00 01 00 00 00 00 00 00 00 00 00 00 A3"
+  ],
+  "prova": "Modificador desce/sobe: 0041C82B..0041C84D (20) e 0041C877..0041C88F (A0), com máscara de 0044B700. Mouse desce/sobe: 0041C89B (10 01) e 0041C8A8 (90 01). Código do botão direito = 2: 0042A4AF..0042A569. Espera LE de 16 bits gravada no evento anterior: 0041C7EF..0041C7FC."
+ },
+ {
+  "nome": "macro-7",
+  "pacotes_hex": [
+   "00 08 00 02 1B 03 30 32 00 04 B0 32 00 04 30 32 00 05 B0 32 00 05 30 32 00 06 B0 32 00 06 30 01 1E",
+   "00 08 00 12 02 00 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 07"
+  ],
+  "prova": "Vários pacotes em 00432E87..00432F74: total=n*4+1=29, 27 por pacote (00432EAC), byte3=(seq<<4)|total (00432ED0..00432EE3), byte4=1B ou o resto (00432EE7..00432F05), memcpy só do resto no último (00432F09..00432F13). 00448E40 copia a resposta lida de volta sobre o buffer (00448EF6..00448EFC)."
+ }
+]

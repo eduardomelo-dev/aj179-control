@@ -1,0 +1,294 @@
+[
+ {
+  "nome": "polling 125 Hz",
+  "entrada": {
+   "hz": 125
+  },
+  "pacotes_hex": [
+   "0C 01 07 00 01 01 01 08 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "0043034B-00430380, 00430FEA"
+ },
+ {
+  "nome": "polling 250 Hz",
+  "entrada": {
+   "hz": 250
+  },
+  "pacotes_hex": [
+   "0C 01 07 00 01 01 01 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "0043034B-00430380, 00430FEA"
+ },
+ {
+  "nome": "polling 500 Hz",
+  "entrada": {
+   "hz": 500
+  },
+  "pacotes_hex": [
+   "0C 01 07 00 01 01 01 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "0043034B-00430380, 00430FEA"
+ },
+ {
+  "nome": "polling 1000 Hz",
+  "entrada": {
+   "hz": 1000
+  },
+  "pacotes_hex": [
+   "0C 01 07 00 01 01 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "0043034B-00430380, 00430FEA"
+ },
+ {
+  "nome": "tabela DPI padrao",
+  "entrada": {
+   "estagios": [
+    400,
+    800,
+    1200,
+    1600,
+    2400,
+    3200
+   ],
+   "atual_base0": 1,
+   "mascara": 63
+  },
+  "pacotes_hex": [
+   "0C 01 05 00 01 01 12 26 3F 07 00 0F 00 17 00 1F 00 2F 00 3F 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "00430CE2-00430E0C, 0043EC6D"
+ },
+ {
+  "nome": "tabela DPI limites",
+  "entrada": {
+   "estagios": [
+    50,
+    800,
+    1600,
+    3200,
+    12800,
+    26000
+   ],
+   "atual_base0": 5,
+   "mascara": 63
+  },
+  "pacotes_hex": [
+   "0C 01 05 00 01 01 12 66 3F 00 00 0F 00 1F 00 3F 00 FF 00 07 02 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "00430CE2-00430E0C, 004099C9"
+ },
+ {
+  "nome": "cores DPI padrao",
+  "entrada": {
+   "cores": [
+    "FF0000",
+    "00FF00",
+    "0000FF",
+    "00FFFF",
+    "FFFF00",
+    "FF00FF",
+    "FFFFFF",
+    "FFFFFF"
+   ]
+  },
+  "pacotes_hex": [
+   "0C 01 06 00 01 01 18 FF 00 00 00 FF 00 00 00 FF 00 FF FF FF FF 00 FF 00 FF FF FF FF FF FF FF 00 00"
+  ],
+  "prova": "00430E41, 0043EC9C"
+ },
+ {
+  "nome": "botoes padrao",
+  "entrada": {
+   "botoes": [
+    "esquerdo",
+    "direito",
+    "meio",
+    "voltar",
+    "avancar"
+   ]
+  },
+  "pacotes_hex": [
+   "0C 01 04 00 01 01 04 00 10 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+   "0C 01 04 00 02 01 04 01 10 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+   "0C 01 04 00 03 01 04 02 10 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+   "0C 01 04 00 04 01 04 03 10 08 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+   "0C 01 04 00 05 01 04 04 10 10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "004301EE-00430268, 0042FFD7-004300C8"
+ },
+ {
+  "nome": "botao 3 = tecla Ctrl+C",
+  "entrada": {
+   "indice": 3,
+   "mods": 1,
+   "usage": 6
+  },
+  "pacotes_hex": [
+   "0C 01 04 00 01 01 04 03 70 01 06 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "00437C00-00437F20"
+ },
+ {
+  "nome": "botao 4 = volume+",
+  "entrada": {
+   "indice": 4,
+   "usage_consumer": 233
+  },
+  "pacotes_hex": [
+   "0C 01 04 00 01 01 04 04 80 E9 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "004660AC-004660D3"
+ },
+ {
+  "nome": "botao 3 = fire key",
+  "entrada": {
+   "indice": 3,
+   "intervalo": 10,
+   "repeticoes": 3
+  },
+  "pacotes_hex": [
+   "0C 01 04 00 01 01 04 03 30 0A 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "0044F6B6-0044F6FD"
+ },
+ {
+  "nome": "LOD 1 mm",
+  "entrada": {
+   "mm": 1
+  },
+  "pacotes_hex": [
+   "0C 01 09 00 01 01 02 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "004303D8, 00431068"
+ },
+ {
+  "nome": "LOD 2 mm",
+  "entrada": {
+   "mm": 2
+  },
+  "pacotes_hex": [
+   "0C 01 09 00 01 01 02 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "004303D8, 00431068"
+ },
+ {
+  "nome": "debounce 12 ms",
+  "entrada": {
+   "ms": 12
+  },
+  "pacotes_hex": [
+   "0C 01 0A 00 01 01 01 0C 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "004310E6"
+ },
+ {
+  "nome": "sleep 5 min, apagar ao mover 0",
+  "entrada": {
+   "minutos": 5,
+   "apagar_ao_mover": 0
+  },
+  "pacotes_hex": [
+   "0C 01 0B 00 01 01 02 05 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "0043132B-0043138F"
+ },
+ {
+  "nome": "sleep 10 min, apagar ao mover 1",
+  "entrada": {
+   "minutos": 10,
+   "apagar_ao_mover": 1
+  },
+  "pacotes_hex": [
+   "0C 01 0B 00 01 01 02 0A 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "0043132B-0043138F"
+ },
+ {
+  "nome": "acordar ao mover ligado",
+  "entrada": {
+   "ligado": 1
+  },
+  "pacotes_hex": [
+   "0C 01 0C 00 01 01 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "00431489-004314E0"
+ },
+ {
+  "nome": "luz fixa vermelha, brilho 4, velocidade 2",
+  "entrada": {
+   "modo": 3,
+   "brilho": 4,
+   "velocidade": 2,
+   "cor": "FF0000"
+  },
+  "pacotes_hex": [
+   "0C 01 08 00 01 01 05 03 42 FF 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "00430A9E, 0043116B-004311C9"
+ },
+ {
+  "nome": "luz desligada",
+  "entrada": {
+   "modo": 0,
+   "brilho": 4,
+   "velocidade": 2
+  },
+  "pacotes_hex": [
+   "0C 01 08 00 01 01 02 00 42 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "00430C69"
+ },
+ {
+  "nome": "macro id 1 no botao 3, repetir 3x: apertar A, 100 ms, soltar A",
+  "entrada": {
+   "indice": 3,
+   "id": 1,
+   "modo": 2,
+   "repeticoes": 3,
+   "eventos": [
+    {
+     "usage": 4,
+     "soltar": false,
+     "pausa_ms": 100
+    },
+    {
+     "usage": 4,
+     "soltar": true,
+     "pausa_ms": 0
+    }
+   ]
+  },
+  "pacotes_hex": [
+   "0C 01 04 00 01 01 04 03 90 21 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+   "0C 01 0E 00 02 01 07 01 30 64 04 B0 00 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "0042F11E-0042F14A, 0042F260-0042F508"
+ },
+ {
+  "nome": "checksum (nao existe): bytes apos os dados ficam zero",
+  "entrada": {
+   "comando": "polling 1000",
+   "seq": 255
+  },
+  "pacotes_hex": [
+   "0C 01 07 00 FF 01 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "00430FEA-00431037 (nenhum calculo)"
+ },
+ {
+  "nome": "ler status (SetFeature)",
+  "entrada": {},
+  "pacotes_hex": [
+   "0C 01 20 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "00432C2B-00432C5F"
+ },
+ {
+  "nome": "PERIGO restaurar fabrica - so com confirmacao explicita",
+  "entrada": {},
+  "pacotes_hex": [
+   "0C 01 0F 00 01 01 01 FF 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+  ],
+  "prova": "00432B36-00432B64"
+ }
+]
