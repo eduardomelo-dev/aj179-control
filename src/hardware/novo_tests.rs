@@ -402,6 +402,14 @@ fn identity() {
     assert_eq!((mouse.model().as_str(), mouse.firmware().as_str()), ("AJ179", "v1.02"));
     assert_eq!(mouse.write_lock(), None);
 
+    sim.state().regs.dev_id = *b"N625";
+    sim.state().regs.sensor_type = 0x11;
+    let mouse = connect(&sim);
+    assert_eq!(mouse.model(), "AJ179 V2 MAX");
+    assert_eq!(mouse.write_lock(), None);
+    assert_eq!(mouse.caps().dpi.max, 12_000);
+
+    sim.state().regs.sensor_type = PAW3395;
     sim.state().regs.dev_id = *b"M620";
     let mouse = connect(&sim);
     assert!(mouse.write_lock().unwrap().contains("AJ159"));

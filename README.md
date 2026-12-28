@@ -4,7 +4,7 @@
 
 # AJ179 Control `by Ed Dev`
 
-Configurador desktop leve e não oficial (Rust + Tauri 2 + WebView2) para o mouse **AJAZZ AJ179 / AJ179P** no Windows, com suporte aos **dois firmwares** conhecidos (protocolo novo e protocolo antigo), modelo 3D interativo e modo demonstração.
+Configurador desktop leve e não oficial (Rust + Tauri 2 + WebView2) para o mouse **AJAZZ AJ179 / AJ179P / AJ179 V2 MAX** no Windows, com suporte aos **dois firmwares** conhecidos (protocolo novo e protocolo antigo), modelo 3D interativo e modo demonstração.
 
 > **Aviso de validação:** os dois protocolos foram obtidos exclusivamente por leitura estática dos drivers oficiais da AJAZZ (nenhum executável oficial foi rodado). **Ainda não foi testado em um AJ179 físico.** O app aplica travas rígidas de identificação antes de gravar qualquer byte e inclui um modo demonstração (com mouse simulado) e o modo diagnóstico (`--diag`).
 
@@ -27,7 +27,7 @@ Configurador desktop leve e não oficial (Rust + Tauri 2 + WebView2) para o mous
   - **Protocolo antigo:** `248A:5B2E` e `248A:5B2F`, Feature Report de 33 bytes (report ID `0x0C`).
 - Nunca abre nem envia pacotes para outros mouses (por exemplo `VID 0x3554`).
 - Antes de gravar, exige confirmação de identidade do modelo:
-  - **Novo:** `dev_id` igual a `M179` ou `M603`.
+  - **Novo:** `dev_id` igual a `M179` ou `M603` (`AJ179 / AJ179P`), ou `N625` (`AJ179 V2 MAX`, em validação real).
   - **Antigo:** `dev_id` igual a `M184` **e** sensor `0x95` (PAW3395).
 - Caso o dispositivo conectado não corresponda, o app entra em **somente leitura** e bloqueia gravações e restauração de fábrica.
 - Nenhum comando de atualização de firmware, bootloader ou pareamento existe no código.

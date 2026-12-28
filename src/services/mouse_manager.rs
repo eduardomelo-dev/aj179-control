@@ -864,9 +864,10 @@ impl WorkerCtx {
     fn on_connected(&self, mouse: &dyn Mouse, mode: &'static str, label: &'static str, demo: bool) {
         let caps = mouse.caps();
         let lock = mouse.write_lock();
+        let raw_id = mouse.raw_identity();
         let mut g = self.shared.lock().unwrap_or_else(|e| e.into_inner());
         g.caps = caps.clone();
-        g.raw_identity = mouse.raw_identity();
+        g.raw_identity = raw_id.clone();
         g.status = Status {
             connected: true,
             mouse_online: true,
@@ -898,6 +899,14 @@ impl WorkerCtx {
             mouse.protocol(),
             mouse.firmware()
         ));
+        if !raw_id.is_empty() {
+            let hex = raw_id
+                .iter()
+                .map(|b| format!("{b:02X}"))
+                .collect::<Vec<_>>()
+                .join(" ");
+            self.log(format!("Identidade bruta (ReadInfo): {hex}"));
+        }
         self.notify();
     }
 

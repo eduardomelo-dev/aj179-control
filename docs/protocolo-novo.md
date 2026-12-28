@@ -12,7 +12,7 @@ Os endereços entre parênteses apontam para o executável do driver novo e serv
 | Receptor 2.4 GHz | `248A:5C2F`, `249A:5C2F` |
 
 Os mesmos IDs aparecem em outros modelos da marca (AJ139 Pro, AJ159, AJ159 MC). Quem decide o modelo é o
-`dev_id` devolvido pelo comando `10`. O driver aceita `M179` e `M603` para o AJ179.
+`dev_id` devolvido pelo comando `10`. O driver aceita `M179` e `M603` para o AJ179; o aplicativo também aceita `N625` para o `AJ179 V2 MAX` (dongle `249A:5C2F`, validação experimental em hardware real em andamento).
 
 A interface certa tem `UsagePage 0x0001` e `Usage 0x0000` (004494C6, 004494D1); a configuração do driver indica `MI_02`.
 
