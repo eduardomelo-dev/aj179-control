@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="frontend/assets/logo.svg" alt="AJ179 Control" width="96" />
+</p>
+
 # AJ179 Control `by Ed Dev`
 
 Configurador desktop leve e não oficial (Rust + Tauri 2 + WebView2) para o mouse **AJAZZ AJ179 / AJ179P** no Windows, com suporte aos **dois firmwares** conhecidos (protocolo novo e protocolo antigo), modelo 3D interativo e modo demonstração.
